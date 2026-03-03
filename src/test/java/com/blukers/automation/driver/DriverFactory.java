@@ -75,28 +75,62 @@ public final class DriverFactory {
         driver.manage().timeouts().implicitlyWait(Duration.ZERO);
         return driver;
     }
-
     private static AppiumDriver createIOSDriver(FrameworkConfig config) throws Exception {
+
         AppConfig app = config.getApp();
         IOSConfig ios = config.getIos();
 
         XCUITestOptions options = new XCUITestOptions()
                 .setPlatformName("iOS")
                 .setAutomationName("XCUITest")
-                .setNoReset(app.isNoReset())
-                .setBundleId(ios.getBundleId());
+                .setNoReset(app.isNoReset());
 
-        options.setCapability("appium:waitForQuiescence", false);
+        // ---------- AUT ----------
+        if (ios.getBundleId() != null && !ios.getBundleId().isBlank()) {
+            options.setBundleId(ios.getBundleId()); // com.terralabor.blukers
+        }
 
+        // ---------- Real Device ----------
+        if (ios.getDeviceName() != null && !ios.getDeviceName().isBlank()) {
+            options.setDeviceName(ios.getDeviceName());
+        }
+        if (ios.getPlatformVersion() != null && !ios.getPlatformVersion().isBlank()) {
+            options.setPlatformVersion(ios.getPlatformVersion());
+        }
+        if (ios.getUdid() != null && !ios.getUdid().isBlank()) {
+            options.setUdid(ios.getUdid());
+        }
+
+        // ---------- WDA Signing ----------
+        if (ios.getXcodeOrgId() != null && !ios.getXcodeOrgId().isBlank()) {
+            options.setCapability("appium:xcodeOrgId", ios.getXcodeOrgId());
+        }
+        if (ios.getXcodeSigningId() != null && !ios.getXcodeSigningId().isBlank()) {
+            options.setCapability("appium:xcodeSigningId", ios.getXcodeSigningId());
+        }
+        if (ios.getUpdatedWdaBundleId() != null && !ios.getUpdatedWdaBundleId().isBlank()) {
+            options.setCapability("appium:updatedWDABundleId", ios.getUpdatedWdaBundleId());
+        }
+
+        options.setCapability("appium:useNewWDA", ios.isUseNewWda());
+
+        // ---------- Debug / Logs ----------
+        options.setCapability("appium:showXcodeLog", true);
+
+        // Helps when WDA startup is slow or flaky
+        options.setCapability("appium:wdaStartupRetries", 2);
+        options.setCapability("appium:wdaStartupRetryInterval", 10000);
+
+        // If you provide an IPA, Appium can install it; otherwise it uses bundleId to launch
         if (app.getAppPath() != null && !app.getAppPath().isBlank()) {
             options.setApp(app.getAppPath());
         }
 
-        log.info("iOS caps: bundleId={}, noReset={}, appPathPresent={}",
-                ios.getBundleId(), app.isNoReset(),
-                app.getAppPath() != null && !app.getAppPath().isBlank());
+        IOSDriver driver = new IOSDriver(
+                URI.create(config.getAppium().getServerUrl()).toURL(),
+                options
+        );
 
-        IOSDriver driver = new IOSDriver(URI.create(config.getAppium().getServerUrl()).toURL(), options);
         driver.manage().timeouts().implicitlyWait(Duration.ZERO);
         return driver;
     }

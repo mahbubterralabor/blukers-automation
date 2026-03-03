@@ -86,7 +86,14 @@ public final class ConfigLoader {
         );
 
         IOSConfig iosConfig = new IOSConfig(
-                get(props, "ios.bundle.id")
+                get(props, "ios.bundle.id"),
+                get(props, "ios.deviceName"),
+                get(props,"ios.platformVersion"),
+                get(props,"ios.udid"),
+                get(props, "ios.xcodeOrgId"),
+                get(props,"ios.xcodeSigningId"),
+                get(props,"ios.updatedWdaBundleId"),
+                Boolean.parseBoolean(get(props,"ios.useNewWda"))
         );
 
         return new FrameworkConfig(
@@ -98,11 +105,8 @@ public final class ConfigLoader {
         );
     }
 
-    /**
-     * Reads property with System override support.
-     * System property (-Dkey=value) takes precedence.
-     */
     private static String get(Properties props, String key) {
-        return System.getProperty(key, props.getProperty(key));
+        String value = System.getProperty(key, props.getProperty(key));
+        return value == null ? null : value.trim();
     }
 }
