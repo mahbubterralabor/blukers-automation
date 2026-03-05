@@ -24,7 +24,6 @@ public class LocatorModel {
 
             case "id":
                 return By.id(value);
-
             case "xpath":
                 return By.xpath(value);
 
