@@ -1,8 +1,12 @@
 package com.blukers.automation.steps;
 
+import com.blukers.automation.factory.PageFactory;
 import com.blukers.automation.pages.android.HomePageAndroid;
 import com.blukers.automation.pages.android.JobSearchLandingPageAndroid;
 import com.blukers.automation.pages.android.LoginPageAndroid;
+import com.blukers.automation.pages.contracts.HomepageContract;
+import com.blukers.automation.pages.contracts.JobSearchLandingPageContract;
+import com.blukers.automation.pages.contracts.LoginPageContract;
 import com.blukers.automation.testdata.TestDataContext;
 import com.blukers.automation.testdata.TestDataLoader;
 import com.blukers.automation.testdata.model.LoginData;
@@ -13,9 +17,10 @@ import org.testng.Assert;
 
 public class LoginSteps {
 
-    private final HomePageAndroid homePage = new HomePageAndroid();
-    private final LoginPageAndroid loginPage = new LoginPageAndroid();
-    private final JobSearchLandingPageAndroid jobSearchPage = new JobSearchLandingPageAndroid();
+    private final HomepageContract homePage = PageFactory.getHomePage();
+    private final LoginPageContract loginPage = PageFactory.getLoginPage();
+    private final JobSearchLandingPageContract jobSearchPage = PageFactory.getJobSearchLandingPage();
+
 
     private LoginData loginData;
 
